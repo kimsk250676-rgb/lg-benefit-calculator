@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LG구독 더피플 혜택가 계산기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face {font-family:'LGSmart';src:url('https://www.lg.com/lg5-common-gp/fonts/LG_Smart/LGSmart-Regular.woff2') format('woff2');font-weight:400;font-display:swap;}
+@font-face {font-family:'LGSmart';src:url('https://www.lg.com/lg5-common-gp/fonts/LG_Smart/LGSmart-Bold.woff2') format('woff2');font-weight:700;font-display:swap;}
+@font-face {font-family:'LGSmart';src:url('https://www.lg.com/lg5-common-gp/fonts/LG_Smart/LGSmart-Light.woff2') format('woff2');font-weight:300;font-display:swap;}
+:root {
+  --red:#A50034; --red-light:#fdf0f4; --navy:#1D1D1B;
+  --bg:#f0f0f0; --surface:#fff; --surface2:#f7f7f7;
+  --border:#e2e2e2; --border2:#c8c8c8;
+  --text:#1D1D1B; --muted:#6b6b6b; --faint:#b0b0b0;
+  --green:#1a7a3c; --green-bg:#edf7f1;
+  --radius:14px; --radius-sm:8px;
+  --shadow-sm:0 1px 4px rgba(0,0,0,0.07);
+  --shadow:0 4px 16px rgba(0,0,0,0.09);
+  --topbar:52px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{background:var(--bg);}
+body{font-family:'LGSmart','Noto Sans KR',sans-serif;color:var(--text);background:var(--bg);min-height:100vh;padding-top:var(--topbar);}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--topbar);background:var(--navy);display:flex;align-items:center;padding:0 16px;gap:10px;}
+.lg-mark{width:32px;height:32px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;font-family:'DM Mono',monospace;flex-shrink:0;}
+.topbar-title{font-size:14px;font-weight:700;color:#fff;}
+.topbar-sub{font-size:10px;color:rgba(255,255,255,0.4);margin-top:1px;}
+
+.quick-bar{background:var(--navy);padding:10px 16px;display:flex;gap:8px;}
+.quick-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px 8px;color:#fff;font-family:'LGSmart','Noto Sans KR',sans-serif;font-size:12px;font-weight:500;text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none;}
+.quick-btn.red-btn{background:var(--red);border-color:var(--red);}
+.quick-btn svg{width:14px;height:14px;flex-shrink:0;}
+
+.hero{background:var(--red);padding:20px 16px 18px;position:relative;overflow:hidden;}
+.hero::after{content:'LG';position:absolute;right:-6px;top:-16px;font-size:100px;font-weight:900;color:rgba(255,255,255,0.06);font-family:'DM Mono',monospace;line-height:1;pointer-events:none;}
+.hero h1{font-size:19px;font-weight:700;color:#fff;line-height:1.3;}
+.hero p{font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px;}
+
+.page{max-width:680px;margin:0 auto;padding:18px 16px 80px;}
+.section{margin-bottom:18px;}
+.sec-label{font-size:10px;font-weight:700;letter-spacing:1.8px;color:var(--red);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;}
+.card-body{padding:16px;}
+
+/* Plan cards */
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.plan-card{width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);font-family:'LGSmart','Noto Sans KR',sans-serif;-webkit-appearance:none;appearance:none;}
+.plan-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.plan-card.p110::before{background:var(--red);}
+.plan-card.p70::before{background:var(--navy);}
+.plan-card.active-110{border-color:#e8a0b8;background:var(--red-light);}
+.plan-card.active-70{border-color:#888;background:#f2f2f2;}
+.check{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;}
+.plan-card.active-110 .check{display:flex;background:var(--red);}
+.plan-card.active-70 .check{display:flex;background:var(--navy);}
+.plan-tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;margin-bottom:8px;}
+.p110 .plan-tag{background:var(--red);color:#fff;}
+.p70 .plan-tag{background:var(--navy);color:#fff;}
+.plan-name{font-size:14px;font-weight:700;}
+.p110 .plan-name{color:var(--red);}
+.p70 .plan-name{color:var(--navy);}
+.plan-price{font-size:20px;font-weight:700;margin:4px 0 1px;font-family:'DM Mono',monospace;}
+.p110 .plan-price{color:var(--red);}
+.p70 .plan-price{color:var(--navy);}
+.plan-monthly{font-size:11px;color:var(--muted);}
+.plan-divider{border:none;border-top:1px solid var(--border);margin:10px 0;}
+.plan-detail{font-size:10.5px;color:var(--muted);line-height:1.7;}
+.plan-detail strong{color:var(--text);font-weight:500;}
+
+/* Quota */
+.quota-row{display:flex;gap:8px;}
+.quota-btn{flex:1;padding:12px 4px;text-align:center;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-family:'LGSmart','Noto Sans KR',sans-serif;font-size:12px;font-weight:500;color:var(--muted);-webkit-appearance:none;appearance:none;}
+.quota-btn .qn{font-size:20px;font-weight:700;display:block;color:var(--text);margin-bottom:1px;font-family:'DM Mono',monospace;}
+.quota-btn.sel{background:var(--red);border-color:var(--red);color:#fff;}
+.quota-btn.sel .qn{color:#fff;}
+
+/* Products */
+.prod-table-head{display:grid;grid-template-columns:24px 1fr 1fr 90px;gap:6px;margin-bottom:6px;}
+.prod-table-head span{font-size:10px;color:var(--faint);}
+.prod-table-head span:last-child{text-align:right;}
+.prod-row{display:grid;grid-template-columns:24px 1fr 1fr 90px;gap:6px;align-items:center;margin-bottom:10px;}
+.prod-num{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.prod-num.nv{background:var(--navy);}
+.pinput{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 9px;font-family:'LGSmart','Noto Sans KR',sans-serif;font-size:12px;color:var(--text);-webkit-appearance:none;appearance:none;}
+.pinput:focus{outline:none;border-color:var(--red);background:#fff;}
+.pinput.mono{font-family:'DM Mono',monospace;text-align:right;}
+.subtotal-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border-top:1px dashed var(--border);margin-top:4px;}
+.subtotal-label{font-size:12px;color:var(--muted);}
+.subtotal-val{font-size:15px;font-weight:700;color:var(--red);font-family:'DM Mono',monospace;}
+
+/* Enroca card-info */
+.card-info-box{background:#fffbf0;border:1px solid #f0d870;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:11px;color:#6a4e00;line-height:1.8;}
+
+/* Enroca toggle — pure div, no button */
+.enroca-toggle-area{display:flex;align-items:center;justify-content:space-between;padding:4px 0;cursor:pointer;user-select:none;}
+.enroca-icon-wrap{display:flex;align-items:center;gap:10px;}
+.enroca-icon-box{width:36px;height:36px;border-radius:10px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.enroca-title{font-size:14px;font-weight:700;color:var(--text);}
+.enroca-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.toggle-track{width:44px;height:26px;border-radius:13px;background:var(--border2);position:relative;flex-shrink:0;transition:background 0.2s;}
+.toggle-track .toggle-thumb{position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.25);}
+.toggle-track.on{background:var(--red);}
+.toggle-track.on .toggle-thumb{transform:translateX(18px);}
+
+/* Enroca options */
+.enroca-opts-wrap{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.enroca-card-count-row{display:flex;gap:6px;margin-bottom:14px;}
+.enroca-disc-row{display:flex;gap:8px;}
+.enroca-opt{flex:1;padding:12px 6px;text-align:center;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;-webkit-appearance:none;appearance:none;font-family:'LGSmart','Noto Sans KR',sans-serif;}
+.enroca-opt.sel{background:var(--red-light);border-color:var(--red);}
+.eo-disc{font-size:15px;font-weight:700;color:var(--red);font-family:'DM Mono',monospace;}
+.eo-cond{font-size:10px;color:var(--muted);margin-top:2px;}
+.eo-per{font-size:9px;color:var(--faint);margin-top:1px;}
+.cc-btn{flex:1;padding:10px 4px;text-align:center;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;-webkit-appearance:none;appearance:none;font-family:'LGSmart','Noto Sans KR',sans-serif;font-size:12px;color:var(--muted);}
+.cc-btn .qn{font-size:18px;font-weight:700;display:block;font-family:'DM Mono',monospace;color:var(--text);margin-bottom:1px;}
+.cc-btn.sel{background:var(--red);border-color:var(--red);color:#fff;}
+.cc-btn.sel .qn{color:#fff;}
+
+/* Result */
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+.result-header{background:var(--navy);color:#fff;padding:14px 18px;}
+.rh-label{font-size:10px;opacity:0.5;letter-spacing:1px;text-transform:uppercase;}
+.rh-plan{font-size:13px;font-weight:700;margin-top:2px;}
+.result-body{padding:14px 18px;}
+.result-row{display:flex;align-items:flex-start;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);gap:10px;}
+.result-row:last-child{border-bottom:none;}
+.rr-label{font-size:12px;color:var(--muted);flex:1;line-height:1.5;}
+.rr-label strong{display:block;font-size:13px;color:var(--text);font-weight:500;margin-bottom:1px;}
+.rr-val{font-size:14px;font-weight:700;font-family:'DM Mono',monospace;white-space:nowrap;}
+.rr-base{color:var(--text);}
+.rr-disc{color:var(--red);}
+.result-total{background:var(--red);padding:16px 18px;display:flex;align-items:center;justify-content:space-between;}
+.rt-label{font-size:13px;font-weight:700;color:rgba(255,255,255,0.9);}
+.rt-sub{font-size:10px;color:rgba(255,255,255,0.55);margin-top:2px;}
+.rt-amount{font-size:30px;font-weight:900;font-family:'DM Mono',monospace;color:#fff;line-height:1;}
+.rt-unit{font-size:14px;font-weight:400;color:rgba(255,255,255,0.7);}
+.rt-empty{font-size:15px;font-weight:500;color:rgba(255,255,255,0.4);}
+
+/* Detail */
+.detail-section-title{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;padding:12px 18px 8px;background:var(--surface2);border-bottom:1px solid var(--border);border-top:1px solid var(--border);}
+.pay-cell{padding:12px 16px;}
+.pay-cell-label{font-size:10px;color:var(--muted);margin-bottom:4px;}
+.pay-cell-val{font-size:17px;font-weight:700;font-family:'DM Mono',monospace;color:var(--text);}
+.pay-cell-unit{font-size:11px;color:var(--muted);font-weight:400;}
+.pay-cell-sub{font-size:10px;color:var(--faint);margin-top:3px;}
+
+/* Timeline */
+.timeline-wrap{padding:14px 18px;}
+.timeline-label{font-size:11px;font-weight:700;color:var(--text);margin-bottom:12px;}
+.timeline{position:relative;padding-left:16px;}
+.timeline::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--border);}
+.tl-item{position:relative;margin-bottom:14px;}
+.tl-item:last-child{margin-bottom:0;}
+.tl-dot{position:absolute;left:-16px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--border);background:var(--surface);}
+.tl-item.active .tl-dot{background:var(--red);border-color:var(--red);}
+.tl-item.refund .tl-dot{background:var(--green);border-color:var(--green);}
+.tl-period{font-size:10px;font-weight:700;color:var(--muted);margin-bottom:2px;}
+.tl-item.active .tl-period{color:var(--red);}
+.tl-item.refund .tl-period{color:var(--green);}
+.tl-desc{font-size:12px;color:var(--text);line-height:1.5;}
+.highlight{color:var(--red);font-weight:700;font-family:'DM Mono',monospace;}
+.highlight-green{color:var(--green);font-weight:700;font-family:'DM Mono',monospace;}
+
+/* Refund banner */
+.refund-banner{margin:0 18px 14px;background:var(--green-bg);border:1px solid #a8d5b8;border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.rb-label{font-size:12px;font-weight:700;color:var(--green);}
+.rb-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.rb-val{font-size:20px;font-weight:900;font-family:'DM Mono',monospace;color:var(--green);white-space:nowrap;}
+
+.result-note{padding:12px 18px;background:var(--surface2);border-top:1px solid var(--border);font-size:10.5px;color:var(--muted);line-height:1.9;}
+.result-note p{position:relative;padding-left:10px;}
+.result-note p::before{content:'·';position:absolute;left:0;}
+.placeholder{text-align:center;padding:36px 20px;color:var(--faint);font-size:13px;line-height:1.7;}
+.ph-icon{font-size:30px;margin-bottom:8px;opacity:0.35;}
+
+/* Bottom links */
+.bottom-links{max-width:680px;margin:0 auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:10px;}
+.link-card{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:var(--text);box-shadow:var(--shadow-sm);cursor:pointer;-webkit-appearance:none;appearance:none;width:100%;font-family:'LGSmart','Noto Sans KR',sans-serif;}
+.link-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.link-icon.navy{background:#eef0f5;}
+.link-title{font-size:13px;font-weight:700;color:var(--text);text-align:left;}
+.link-sub{font-size:11px;color:var(--muted);margin-top:2px;text-align:left;}
+.link-arrow{margin-left:auto;font-size:16px;color:var(--faint);}
+
+/* QR modal */
+.qr-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+.qr-box{background:#fff;border-radius:16px;padding:24px 20px;text-align:center;max-width:280px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+.qr-box img{width:180px;height:180px;border-radius:8px;margin-bottom:12px;}
+.qr-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.qr-sub{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5;}
+.qr-tel{font-size:22px;font-weight:900;color:var(--red);font-family:'DM Mono',monospace;}
+.qr-close{margin-top:16px;width:100%;padding:10px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-family:'LGSmart','Noto Sans KR',sans-serif;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none;}
+
+.hidden{display:none!important;}
+@media(max-width:420px){
+  .prod-table-head{grid-template-columns:22px 1fr 84px;}
+  .prod-row{grid-template-columns:22px 1fr 84px;}
+  .col-model{display:none!important;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="lg-mark">LG</div>
+  <div>
+    <div class="topbar-title">더피플 혜택가 계산기</div>
+    <div class="topbar-sub">LG구독 상담용</div>
+  </div>
+</div>
+
+<div class="quick-bar">
+  <button class="quick-btn red-btn" id="btn-qr" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/></svg>
+    제휴카드 신청 QR
+  </button>
+  <a class="quick-btn" href="https://thepeoplelife.co.kr/LGLife/" target="_blank">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    더피플 서비스 보기
+  </a>
+</div>
+
+<div class="hero">
+  <h1>LG구독 더피플<br>최종 혜택가 계산기</h1>
+  <p>구독 상품과 구좌를 선택해 월 최종 혜택가를 확인하세요</p>
+</div>
+
+<div class="page">
+  <!-- Step 1 -->
+  <div class="section">
+    <div class="sec-label">Step 1 &nbsp; 상품 선택</div>
+    <div class="plan-grid">
+      <button class="plan-card p110" id="card-110" type="button">
+        <div class="check">✓</div>
+        <div class="plan-tag">더피플 110</div>
+        <div class="plan-name">110만원 지원</div>
+        <div class="plan-price">599만원</div>
+        <div class="plan-monthly">월 납입 59,900원</div>
+        <hr class="plan-divider">
+        <div class="plan-detail"><strong>납입</strong> 100회 · <strong>만기</strong> 13년<br><strong>지원</strong> 15,300원 × 72회<br><strong>구좌</strong> 1 ~ 4구좌</div>
+      </button>
+      <button class="plan-card p70" id="card-70" type="button">
+        <div class="check">✓</div>
+        <div class="plan-tag">더피플 70</div>
+        <div class="plan-name">70만원 지원</div>
+        <div class="plan-price">495만원</div>
+        <div class="plan-monthly">월 납입 55,000원</div>
+        <hr class="plan-divider">
+        <div class="plan-detail"><strong>납입</strong> 90회 · <strong>만기</strong> 10년<br><strong>지원</strong> 9,800원 × 72회<br><strong>구좌</strong> 1 ~ 4구좌</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="section hidden" id="step-quota">
+    <div class="sec-label">Step 2 &nbsp; 가입 구좌 수</div>
+    <div class="card"><div class="card-body">
+      <div class="quota-row">
+        <button class="quota-btn" id="q1" type="button"><span class="qn">1</span>구좌</button>
+        <button class="quota-btn" id="q2" type="button"><span class="qn">2</span>구좌</button>
+        <button class="quota-btn" id="q3" type="button"><span class="qn">3</span>구좌</button>
+        <button class="quota-btn" id="q4" type="button"><span class="qn">4</span>구좌</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="section hidden" id="step-products">
+    <div class="sec-label">Step 3 &nbsp; 구독 상품 정보 입력</div>
+    <div class="card"><div class="card-body">
+      <div class="prod-table-head">
+        <span></span><span>제품명</span><span class="col-model">모델명</span><span style="text-align:right">월 구독료</span>
+      </div>
+      <div id="prod-rows"></div>
+      <div class="subtotal-row">
+        <span class="subtotal-label">월 구독료 합계</span>
+        <span class="subtotal-val" id="subtotal-val">—</span>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="section hidden" id="step-enroca">
+    <div class="sec-label">Step 4 &nbsp; 롯데 구독엔로카 제휴카드 혜택</div>
+    <div class="card"><div class="card-body">
+      <div class="card-info-box">
+        📌 <strong>제휴카드 주요 조건</strong><br>
+        · 유효기간 <strong>7년</strong> · 2~73회차 동안 <strong>해당 카드로만 결제</strong><br>
+        · <strong>1인 1구좌</strong> 제휴카드 할인 적용 — 가족 명의 최대 4명·4장·4구좌
+      </div>
+      <!-- 토글: 순수 div, JS로 touchstart/click 모두 처리 -->
+      <div class="enroca-toggle-area" id="enroca-toggle">
+        <div class="enroca-icon-wrap">
+          <div class="enroca-icon-box">💳</div>
+          <div>
+            <div class="enroca-title">롯데 구독엔로카 제휴카드 사용</div>
+            <div class="enroca-sub">카드 사용 여부를 선택하세요</div>
+          </div>
+        </div>
+        <div class="toggle-track" id="toggle-track">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+      <!-- 옵션: 카드 수 + 이용실적 -->
+      <div class="enroca-opts-wrap hidden" id="enroca-opts">
+        <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:6px;">사용 카드 수 (명의 수)</div>
+        <div class="enroca-card-count-row">
+          <button class="cc-btn" id="cc1" type="button"><span class="qn">1</span>장</button>
+          <button class="cc-btn" id="cc2" type="button"><span class="qn">2</span>장</button>
+          <button class="cc-btn" id="cc3" type="button"><span class="qn">3</span>장</button>
+          <button class="cc-btn" id="cc4" type="button"><span class="qn">4</span>장</button>
+        </div>
+        <div style="font-size:10px;color:var(--faint);margin-bottom:12px;">※ 가입 구좌 수를 초과할 수 없습니다</div>
+        <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:6px;">카드 1장당 전월 이용실적</div>
+        <div class="enroca-disc-row">
+          <button class="enroca-opt" id="eo-20000" type="button"><div class="eo-disc">-2.0만원</div><div class="eo-cond">40만원 이상</div><div class="eo-per">장당/월</div></button>
+          <button class="enroca-opt" id="eo-23000" type="button"><div class="eo-disc">-2.3만원</div><div class="eo-cond">80만원 이상</div><div class="eo-per">장당/월</div></button>
+          <button class="enroca-opt" id="eo-26000" type="button"><div class="eo-disc">-2.6만원</div><div class="eo-cond">160만원 이상</div><div class="eo-per">장당/월</div></button>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Result -->
+  <div class="section">
+    <div class="sec-label">최종 혜택가 및 납부 안내</div>
+    <div id="result-area">
+      <div class="result-card">
+        <div class="placeholder"><div class="ph-icon">🧾</div>상품과 구좌를 선택하면<br>최종 혜택가와 납부 안내가<br>자동으로 계산됩니다</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom links -->
+<div class="bottom-links">
+  <div style="font-size:10px;font-weight:700;letter-spacing:1.8px;color:var(--red);text-transform:uppercase;margin-bottom:2px;">바로가기</div>
+  <a class="link-card" href="https://thepeoplelife.co.kr/LGLife/" target="_blank">
+    <div class="link-icon navy">🏠</div>
+    <div><div class="link-title">LG구독 더피플 라이프케어</div><div class="link-sub">서비스 상세 및 상품 안내 보기</div></div>
+    <div class="link-arrow">›</div>
+  </a>
+  <button class="link-card" id="btn-qr2" type="button" style="align-items:stretch;padding:0;overflow:hidden;">
+    <div style="width:90px;flex-shrink:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:10px 8px;">
+      <div style="width:70px;height:98px;border-radius:5px;background:linear-gradient(150deg,#d8e8f4,#eaf3fa);border:1px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:9px;color:#666;text-align:center;padding:4px;">LG구독<br>엔로카<br>롯데카드</div>
+    </div>
+    <div style="flex:1;padding:14px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;">
+      <div class="link-title">롯데 구독엔로카 카드 신청</div>
+      <div class="link-sub">QR코드로 바로 신청하기</div>
+      <div class="link-sub" style="color:var(--red);font-weight:600;margin-top:3px;">📞 고객센터 1577-9469</div>
+    </div>
+    <div class="link-arrow" style="padding-right:16px;display:flex;align-items:center;">›</div>
+  </button>
+</div>
+
+<!-- QR Modal -->
+<div class="qr-overlay hidden" id="qr-modal">
+  <div class="qr-box">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=1577-9469" alt="QR코드" style="width:180px;height:180px;border-radius:8px;margin-bottom:12px;">
+    <div class="qr-title">롯데 구독엔로카 카드 신청</div>
+    <div class="qr-sub">카메라로 QR코드를 스캔하거나<br>고객센터로 문의하세요</div>
+    <div class="qr-tel">1577-9469</div>
+    <button class="qr-close" id="btn-qr-close" type="button">닫기</button>
+  </div>
+</div>
+
+<script>
+var PLANS = {
+  '110': {name:'더피플 110',joinMonthly:59900,support:15300,payCount:100,totalCount:156,totalYears:13,isnv:false},
+  '70':  {name:'더피플 70', joinMonthly:55000,support:9800, payCount:90, totalCount:120,totalYears:10,isnv:true}
+};
+var selPlan=null,selQuota=null,enrocaDisc=0,enrocaOn=false,enrocaCards=0;
+
+function show(id){document.getElementById(id).classList.remove('hidden');}
+function hide(id){document.getElementById(id).classList.add('hidden');}
+function fmt(n){return n.toLocaleString('ko-KR')+'원';}
+function fmtN(n){return n.toLocaleString('ko-KR');}
+
+/* ── 탭 등록 헬퍼: click + touchend 둘 다 ── */
+function onTap(el, fn) {
+  var touched = false;
+  el.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    touched = true;
+    fn(e);
+  }, {passive:false});
+  el.addEventListener('click', function(e) {
+    if (touched) { touched = false; return; }
+    fn(e);
+  });
+}
+
+/* Plan */
+onTap(document.getElementById('card-110'), function(){ selectPlan('110'); });
+onTap(document.getElementById('card-70'),  function(){ selectPlan('70'); });
+
+function selectPlan(p) {
+  selPlan=p; selQuota=null; enrocaDisc=0; enrocaOn=false; enrocaCards=0;
+  document.getElementById('toggle-track').classList.remove('on');
+  hide('enroca-opts');
+  document.querySelectorAll('.enroca-opt').forEach(function(b){b.classList.remove('sel');});
+  document.querySelectorAll('.cc-btn').forEach(function(b){b.classList.remove('sel');});
+  document.getElementById('card-110').classList.remove('active-110');
+  document.getElementById('card-70').classList.remove('active-70');
+  document.getElementById('card-'+p).classList.add('active-'+p);
+  document.querySelectorAll('.quota-btn').forEach(function(b){b.classList.remove('sel');});
+  show('step-quota'); show('step-enroca'); hide('step-products');
+  render();
+}
+
+/* Quota */
+[1,2,3,4].forEach(function(q){
+  onTap(document.getElementById('q'+q), function(){ selectQuota(q); });
+});
+
+function selectQuota(q) {
+  selQuota=q;
+  document.querySelectorAll('.quota-btn').forEach(function(b){b.classList.remove('sel');});
+  document.getElementById('q'+q).classList.add('sel');
+  buildRows(q);
+  show('step-products');
+  render();
+}
+
+function buildRows(q) {
+  var nv=PLANS[selPlan].isnv;
+  var wrap=document.getElementById('prod-rows');
+  wrap.innerHTML='';
+  for(var i=1;i<=q;i++){
+    var row=document.createElement('div');
+    row.className='prod-row';
+    row.innerHTML='<div class="prod-num'+(nv?' nv':'')+'">'+ i +'</div>'
+      +'<input class="pinput" type="text" placeholder="제품명" id="pn'+i+'">'
+      +'<input class="pinput col-model" type="text" placeholder="모델명" id="pm'+i+'">'
+      +'<input class="pinput mono" type="text" placeholder="0" id="pp'+i+'" inputmode="numeric">';
+    wrap.appendChild(row);
+    (function(idx){
+      document.getElementById('pp'+idx).addEventListener('input',function(){
+        var el=document.getElementById('pp'+idx);
+        var raw=el.value.replace(/,/g,'').replace(/[^0-9]/g,'');
+        el.value=raw?parseInt(raw,10).toLocaleString('ko-KR'):'';
+        updateSub(); render();
+      });
+    })(i);
+  }
+  updateSub();
+}
+
+function getSum(){
+  if(!selQuota)return 0;
+  var s=0;
+  for(var i=1;i<=selQuota;i++){
+    var el=document.getElementById('pp'+i);
+    if(el)s+=parseInt((el.value||'').replace(/,/g,''),10)||0;
+  }
+  return s;
+}
+function updateSub(){
+  var s=getSum();
+  document.getElementById('subtotal-val').textContent=s>0?fmt(s):'—';
+}
+
+/* ── Enroca 토글: div 기반, touchend+click ── */
+onTap(document.getElementById('enroca-toggle'), function(){
+  enrocaOn=!enrocaOn;
+  document.getElementById('toggle-track').classList.toggle('on', enrocaOn);
+  if(enrocaOn){ show('enroca-opts'); }
+  else{
+    hide('enroca-opts');
+    enrocaDisc=0; enrocaCards=0;
+    document.querySelectorAll('.enroca-opt').forEach(function(b){b.classList.remove('sel');});
+    document.querySelectorAll('.cc-btn').forEach(function(b){b.classList.remove('sel');});
+  }
+  render();
+});
+
+/* 카드 수 */
+[1,2,3,4].forEach(function(c){
+  onTap(document.getElementById('cc'+c), function(e){
+    e.stopPropagation();
+    var max=selQuota||4;
+    if(c>max){ alert('카드 수는 가입 구좌 수('+max+'구좌)를 초과할 수 없습니다.'); return; }
+    enrocaCards=c;
+    document.querySelectorAll('.cc-btn').forEach(function(b){b.classList.remove('sel');});
+    document.getElementById('cc'+c).classList.add('sel');
+    render();
+  });
+});
+
+/* 이용실적 */
+[20000,23000,26000].forEach(function(d){
+  onTap(document.getElementById('eo-'+d), function(e){
+    e.stopPropagation();
+    enrocaDisc=d;
+    document.querySelectorAll('.enroca-opt').forEach(function(b){b.classList.remove('sel');});
+    document.getElementById('eo-'+d).classList.add('sel');
+    render();
+  });
+});
+
+/* QR */
+onTap(document.getElementById('btn-qr'),  function(){ show('qr-modal'); });
+onTap(document.getElementById('btn-qr2'), function(){ show('qr-modal'); });
+onTap(document.getElementById('btn-qr-close'), function(){ hide('qr-modal'); });
+
+/* ── RENDER ── */
+function render(){
+  var area=document.getElementById('result-area');
+  if(!selPlan||!selQuota){
+    area.innerHTML='<div class="result-card"><div class="placeholder"><div class="ph-icon">🧾</div>상품과 구좌를 선택하면<br>최종 혜택가와 납부 안내가<br>자동으로 계산됩니다</div></div>';
+    return;
+  }
+  var p=PLANS[selPlan];
+  var monthlySum=getSum();
+  var joinRaw=p.joinMonthly*selQuota;
+  var support=p.support*selQuota;
+  var finalJoin=Math.max(joinRaw-support,0);
+  var enroca=enrocaDisc*enrocaCards;
+  var finalSub=Math.max(monthlySum-enroca,0);
+  var monthBenefit=support+enroca;
+  var totalPay=finalSub+finalJoin;
+  var enrocaReady=enrocaOn&&enrocaCards>0&&enrocaDisc>0;
+  var totalReady=monthlySum>0&&(!enrocaOn||enrocaReady);
+  var payMonths=p.payCount;
+  var payYears=Math.floor(payMonths/12);
+  var holdEnd=p.totalCount;
+  var holdMonths=holdEnd-payMonths;
+  var holdYears=Math.floor(holdMonths/12);
+  var holdRemain=holdMonths%12;
+  var holdText=holdYears+'년'+(holdRemain>0?' '+holdRemain+'개월':'')+' ('+holdMonths+'개월)';
+  var totalYears=p.totalYears;
+  var refundAmt=joinRaw*payMonths;
+  var disc6y_join=support*72;
+  var disc6y_enroca=enroca*72;
+  var disc6y_total=disc6y_join+disc6y_enroca;
+
+  var prodRows='';
+  for(var i=1;i<=selQuota;i++){
+    var nm=(document.getElementById('pn'+i)||{}).value||'';
+    var md=(document.getElementById('pm'+i)||{}).value||'';
+    var pr=parseInt(((document.getElementById('pp'+i)||{}).value||'').replace(/,/g,''),10)||0;
+    prodRows+='<div class="result-row">'
+      +'<div class="rr-label"><strong>'+(nm||'구독 상품 '+i)+(md?' <span style="font-weight:400;font-size:11px;color:var(--muted)">· '+md+'</span>':'')+'</strong> '+i+'구좌</div>'
+      +'<div class="rr-val rr-base">'+(pr>0?fmt(pr):'<span style="color:var(--faint)">—</span>')+'</div>'
+      +'</div>';
+  }
+
+  var subBlock=''
+    +'<div style="background:#f7f7f7;padding:10px 18px 6px;border-bottom:1px solid var(--border);">'
+    +'<div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.2px;">📱 구독료 — 72개월 납부 후 가전 소유</div></div>'
+    +'<div class="result-body">'+prodRows
+    +'<div class="result-row"><div class="rr-label"><strong>정상 구독료</strong> '+selQuota+'구좌 합산</div>'
+    +'<div class="rr-val rr-base">'+(monthlySum>0?fmt(monthlySum):'<span style="color:var(--faint)">입력 필요</span>')+'</div></div>'
+    +(enrocaOn?'<div class="result-row"><div class="rr-label"><strong>제휴카드 할인</strong> '
+      +(enrocaReady?enrocaCards+'장 × '+fmt(enrocaDisc):'<span style="color:#c07020">'+(enrocaCards===0?'카드 수 선택 필요':'이용실적 선택 필요')+'</span>')
+      +'</div><div class="rr-val rr-disc">'+(enrocaReady?'- '+fmt(enroca):'—')+'</div></div>':'')
+    +'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0 0;border-top:1px dashed var(--border);margin-top:2px;">'
+    +'<div style="font-size:12px;color:var(--muted);">최종 구독료</div>'
+    +'<div style="font-size:15px;font-weight:700;font-family:DM Mono,monospace;color:var(--navy);">'+(monthlySum>0?fmt(finalSub):'<span style="color:var(--faint)">—</span>')+'</div>'
+    +'</div></div>';
+
+  var joinBlock=''
+    +'<div style="background:#f7f7f7;padding:10px 18px 6px;border-top:6px solid var(--bg);border-bottom:1px solid var(--border);">'
+    +'<div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.2px;">🤝 상조 납입금 — '+payMonths+'개월 납부 후 완납</div></div>'
+    +'<div class="result-body">'
+    +'<div class="result-row"><div class="rr-label"><strong>정상 상조 납입금</strong> '+selQuota+'구좌 × '+fmt(p.joinMonthly)+'</div>'
+    +'<div class="rr-val rr-base">'+fmt(joinRaw)+'</div></div>'
+    +'<div class="result-row"><div class="rr-label"><strong>구독더피플 지원혜택 청구할인</strong> '+selQuota+'구좌 × '+fmt(p.support)+' (2~73회차)</div>'
+    +'<div class="rr-val rr-disc">- '+fmt(support)+'</div></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0 0;border-top:1px dashed var(--border);margin-top:2px;">'
+    +'<div style="font-size:12px;color:var(--muted);">최종 상조 납입금</div>'
+    +'<div style="font-size:15px;font-weight:700;font-family:DM Mono,monospace;color:var(--navy);">'+fmt(finalJoin)+'</div>'
+    +'</div></div>';
+
+  var totalBlock=''
+    +'<div style="border-top:6px solid var(--bg);">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#f7f7f7;border-bottom:1px solid var(--border);">'
+    +'<div><div style="font-size:11px;font-weight:700;color:var(--muted);">정상 월 납부 합계</div>'
+    +'<div style="font-size:10px;color:var(--faint);margin-top:1px;">구독료 + 상조납입금 (할인 전)</div></div>'
+    +'<div style="font-size:18px;font-weight:700;font-family:DM Mono,monospace;color:var(--faint);text-decoration:line-through;">'+(monthlySum>0?fmtN(monthlySum+joinRaw):'—')+'원</div>'
+    +'</div>'
+    +(totalReady?'<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#fff5f8;border-bottom:1px solid #f0b8cc;">'
+    +'<div><div style="font-size:11px;font-weight:700;color:var(--red);">🎁 매월 받는 할인 혜택</div>'
+    +'<div style="font-size:10px;color:var(--muted);margin-top:1px;">구독더피플 지원'+(enrocaReady?' + 제휴카드':'')+'</div></div>'
+    +'<div style="font-size:20px;font-weight:900;font-family:DM Mono,monospace;color:var(--red);">- '+fmtN(monthBenefit)+'원</div></div>':'')
+    +'<div class="result-total">'
+    +'<div class="rt-left"><div class="rt-label">월 실납부 총액</div><div class="rt-sub">구독료 + 상조납입금 (할인 적용 후)</div></div>'
+    +(totalReady?'<div class="rt-amount">'+fmtN(totalPay)+'<span class="rt-unit">원</span></div>':'<div class="rt-empty">금액 입력 필요</div>')
+    +'</div></div>';
+
+  var summaryGrid=''
+    +'<div class="detail-section-title">📋 월 납부 구조 한눈에 보기</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--border);">'
+    +'<div class="pay-cell" style="border-right:1px solid var(--border);"><div class="pay-cell-label">구독료</div>'
+    +'<div class="pay-cell-val">'+(monthlySum>0?fmtN(finalSub):'—')+'<span class="pay-cell-unit">원</span></div>'
+    +'<div class="pay-cell-sub">'+(enrocaReady?'제휴카드 -'+fmtN(enroca)+'원':'할인 없음')+'</div></div>'
+    +'<div class="pay-cell" style="border-right:1px solid var(--border);"><div class="pay-cell-label">상조납입금</div>'
+    +'<div class="pay-cell-val">'+fmtN(finalJoin)+'<span class="pay-cell-unit">원</span></div>'
+    +'<div class="pay-cell-sub">구독더피플 지원 -'+fmtN(support)+'원</div></div>'
+    +'<div class="pay-cell"><div class="pay-cell-label">월 합계</div>'
+    +'<div class="pay-cell-val" style="color:var(--red);">'+(totalReady?fmtN(totalPay):'—')+'<span class="pay-cell-unit">원</span></div>'
+    +'<div class="pay-cell-sub">'+(totalReady?'절감 '+fmtN(monthBenefit)+'원':'')+'</div></div>'
+    +'</div>';
+
+  var timeline=''
+    +'<div class="timeline-wrap"><div class="timeline-label">📅 납부 일정 안내</div><div class="timeline">'
+    +'<div class="tl-item active"><div class="tl-dot"></div><div class="tl-period">1~72개월 (6년) — 구독료 + 상조 납입</div>'
+    +'<div class="tl-desc">구독료 <span class="highlight">'+(monthlySum>0?fmtN(finalSub):'—')+'원</span>'+(enrocaReady?' (제휴카드 -'+fmtN(enroca)+'원)':'')+'<br>상조납입금 <span class="highlight">'+fmtN(finalJoin)+'원</span> (구독더피플 지원 -'+fmtN(support)+'원)<br>'+(totalReady?'<strong>월 합계 '+fmtN(totalPay)+'원 · 매월 '+fmtN(monthBenefit)+'원 절감</strong>':'')+'</div></div>'
+    +'<div class="tl-item active"><div class="tl-dot"></div><div class="tl-period">72개월 완료 🏠 — 가전제품 본인 소유 확정</div>'
+    +'<div class="tl-desc">구독 납부 완료, 가전제품 소유권 이전<br>'+(payMonths>72?'이후 상조납입금만 계속 납부':'상조도 동시 완납')+'</div></div>'
+    +(payMonths>72?'<div class="tl-item"><div class="tl-dot"></div><div class="tl-period">73~'+payMonths+'개월 — 상조 납입만 계속</div>'
+    +'<div class="tl-desc">상조 정상 납입금 <strong>'+fmtN(joinRaw)+'원/월</strong> (할인 종료)</div></div>':'')
+    +'<div class="tl-item"><div class="tl-dot"></div><div class="tl-period">'+payMonths+'개월 ('+payYears+'년) — 상조 납입 완납 🎉</div>'
+    +'<div class="tl-desc">상조 납입 완료, 이후 납부 없음<br>거치 기간 '+holdText+' 대기</div></div>'
+    +'<div class="tl-item refund"><div class="tl-dot"></div><div class="tl-period">만기 '+totalYears+'년 ('+holdEnd+'개월) — 상조 만기환급 🎊</div>'
+    +'<div class="tl-desc">납입 원금 전액 환급<br><span class="highlight-green">'+fmtN(refundAmt)+'원 환급</span></div></div>'
+    +'</div></div>';
+
+  var refundBanner='<div class="refund-banner">'
+    +'<div><div class="rb-label">💰 '+totalYears+'년 후 만기환급금</div>'
+    +'<div class="rb-sub">정상 상조납입금 기준 전액 환급</div></div>'
+    +'<div class="rb-val">'+fmtN(refundAmt)+'원</div></div>';
+
+  var discBanner=totalReady?'<div style="margin:0 18px 14px;background:#fff5f8;border:1px solid #f0b8cc;border-radius:8px;padding:12px 14px;">'
+    +'<div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px;">🎁 6년간 총 절감 혜택 (72회)</div>'
+    +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;"><span>구독더피플 지원혜택 할인</span><span style="font-weight:700;color:var(--text);">- '+fmtN(disc6y_join)+'원</span></div>'
+    +(enrocaReady?'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;"><span>제휴카드 구독료 할인</span><span style="font-weight:700;color:var(--text);">- '+fmtN(disc6y_enroca)+'원</span></div>':'')
+    +'<div style="display:flex;justify-content:space-between;font-size:14px;border-top:1px solid #f0b8cc;padding-top:8px;"><span style="font-weight:700;color:var(--red);">총 절감 혜택</span>'
+    +'<span style="font-weight:900;font-family:DM Mono,monospace;color:var(--red);">'+fmtN(disc6y_total)+'원</span></div></div>':'';
+
+  var notes='<div class="result-note">'
+    +'<p><strong>구독료:</strong> 72개월 납부 완료 후 가전제품 본인 소유. 제휴카드 할인은 구독료에서 차감.</p>'
+    +'<p><strong>상조납입금:</strong> 구독더피플 지원혜택은 상조납입금에서 청구할인 차감 (2~73회차). 납입 완료 후 만기 시 전액 환급.</p>'
+    +'<p><strong>카드 조건:</strong> 유효기간 7년, 2~73회차 해당 카드로만 결제. 1장당 1구좌, 가족 최대 4명·4장.</p>'
+    +'<p>만기환급금은 정상 상조납입금 기준, 실제 금액은 계약 조건에 따라 다를 수 있습니다.</p>'
+    +'</div>';
+
+  area.innerHTML='<div class="result-card">'
+    +'<div class="result-header"><div class="rh-label">계산 결과</div>'
+    +'<div class="rh-plan">LG구독 '+p.name+' · '+selQuota+'구좌</div></div>'
+    +subBlock+joinBlock+totalBlock+summaryGrid+timeline+'</div>'
+    +refundBanner+discBanner+'</div>'+notes+'</div>';
+}
+</script>
+</body>
+</html>
